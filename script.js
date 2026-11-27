@@ -1137,6 +1137,50 @@ window.addEventListener('resize', updateWalker);
 updateWalker();
 
 // ==============================
+// 背景:数枚の写真を、一定の時間ごとに、フェードで入れ替える
+// ==============================
+const BG_LIST = [
+  'images/hero-bg.jpg',
+  'images/bg-1.jpg',
+  'images/bg-2.jpg',
+  'images/bg-3.jpg',
+  'images/bg-4.jpg',
+];
+BG_LIST.sort(() => Math.random() - 0.5);   // 開くたびに、順番を、入れ替える
+
+const BG_INTERVAL = 10000;      // 入れ替わる間隔(ミリ秒)。10000 = 10秒
+
+const bgLayers = [document.createElement('div'), document.createElement('div')];
+bgLayers.forEach((el) => { el.className = 'bg-fade'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); });
+let bgFront = 0;           // いま見えている層(0 か 1)
+let bgNow = '';            // いま出している写真
+
+function showBackground(src) {
+  if (!src || src === bgNow) return;
+  const img = new Image();
+  img.onload = () => {                                   // 読み込めたら、フェードで入れ替える
+    const next = 1 - bgFront;
+    bgLayers[next].style.backgroundImage = `url("${src}")`;
+    bgLayers[next].classList.add('is-show');
+    bgLayers[bgFront].classList.remove('is-show');
+    bgFront = next;
+    bgNow = src;
+  };
+  img.onerror = () => console.warn('背景の写真を読めませんでした:', src);
+  img.src = src;
+}
+
+BG_LIST.forEach((src) => { new Image().src = src; });    // 先に、読み込んでおく(切り替えが、ひっかからない)
+let bgIndex = 0;
+showBackground(BG_LIST[0]);
+if (BG_LIST.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  setInterval(() => {
+    bgIndex = (bgIndex + 1) % BG_LIST.length;            // 最後まで行ったら、最初へ
+    showBackground(BG_LIST[bgIndex]);
+  }, BG_INTERVAL);
+}
+
+// ==============================
 // 運営レポート(数字は、すべてダミー)
 // ==============================
 

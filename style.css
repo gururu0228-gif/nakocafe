@@ -2975,3 +2975,26 @@ body:not(.bar) #access iframe {
   border: 0;
   filter: grayscale(1) contrast(0.95) brightness(0.9) !important;
 }
+
+/* ----- 背景:章ごとに、フェードで切り替える ----- */
+body:not(.bar)::before { background: none; filter: none; }   /* 今までの、1枚の背景は、使わない */
+
+.bg-fade {
+  /* 四隅を暗くして、影を深く(中央は、明るいまま) */
+.bg-fade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.55) 100%);
+}
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: grayscale(0.5) contrast(1.5) brightness(0.5) saturate(0.9);
+  opacity: 0;
+  transition: opacity 1.2s ease;           /* 切り替わる速さ。大きいほど、ゆっくり */
+}
+.bg-fade.is-show { opacity: 1; }
